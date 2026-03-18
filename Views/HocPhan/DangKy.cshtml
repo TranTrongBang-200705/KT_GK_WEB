@@ -1,0 +1,186 @@
+﻿@model IEnumerable<KT_GK_WEB.Models.HocPhan>
+
+@{
+    ViewData["Title"] = "Đăng ký học phần";
+    var maSV = ViewBag.MaSV as string;
+    var hoTen = ViewBag.HoTen as string;
+
+    // Đọc giỏ hàng từ Session
+    var gioDangKy = Context.Session.GetString("GioDangKy");
+    var dsHocPhan = new List<dynamic>();
+    if (!string.IsNullOrEmpty(gioDangKy))
+    {
+        dsHocPhan = Newtonsoft.Json.JsonConvert.DeserializeObject<List<dynamic>>(gioDangKy) ?? new List<dynamic>();
+    }
+}
+
+<h1 class="mb-4">ĐĂNG KÝ HỌC PHẦN</h1>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["ErrorMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row">
+    <div class="col-md-8">
+        <!-- Thông tin sinh viên -->
+        <div class="card shadow mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="bi bi-person"></i> THÔNG TIN SINH VIÊN</h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Mã sinh viên:</strong> @maSV</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Họ tên:</strong> @hoTen</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Danh sách học phần -->
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-book"></i> DANH SÁCH HỌC PHẦN</h5>
+            </div>
+            <div class="card-body">
+                @if (!Model.Any())
+                {
+                    <p class="text-muted">Chưa có học phần nào.</p>
+                }
+                else
+                {
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Mã HP</th>
+                                <th>Tên học phần</th>
+                                <th>Số tín chỉ</th>
+                                <th>Số lượng còn lại</th>
+                                <th>Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                var conLai = item.SoLuongDuKien;
+                                var hetCho = conLai <= 0;
+
+                                <tr>
+                                    <td>@item.MaHP</td>
+                                    <td>@item.TenHP</td>
+                                    <td>@item.SoTinChi</td>
+                                    <td>
+                                        @if (hetCho)
+                                        {
+                                            <span class="badge bg-danger">Hết chỗ</span>
+                                        }
+                                        else if (conLai <= 10)
+                                        {
+                                            <span class="badge bg-warning">Còn @conLai chỗ</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-info">Còn @conLai chỗ</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!hetCho)
+                                        {
+                                            <form asp-action="ThemVaoGio" method="post" style="display:inline;">
+                                                @Html.AntiForgeryToken()
+                                                <input type="hidden" name="maHP" value="@item.MaHP" />
+                                                <button type="submit" class="btn btn-sm btn-primary">
+                                                    <i class="bi bi-cart-plus"></i> Thêm vào giỏ
+                                                </button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-danger">Đã hết chỗ</span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar giỏ hàng -->
+    <div class="col-md-4">
+        <div class="card shadow sticky-top" style="top: 20px;">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="bi bi-cart"></i> GIỎ ĐĂNG KÝ</h5>
+            </div>
+            <div class="card-body">
+                @if (!dsHocPhan.Any())
+                {
+                    <div class="text-center text-muted py-3">
+                        <i class="bi bi-cart-x fs-1 d-block mb-2"></i>
+                        <p>Giỏ đăng ký trống</p>
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Học phần</th>
+                                    <th class="text-center">TC</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in dsHocPhan)
+                                {
+                                    <tr>
+                                        <td>@item.TenHP</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-info">@item.SoTinChi</span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td>Tổng cộng:</td>
+                                    <td class="text-center">@dsHocPhan.Sum(x => (int)x.SoTinChi)</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                }
+            </div>
+            <div class="card-footer">
+                <a asp-action="GioDangKy" class="btn btn-outline-primary w-100 mb-2">
+                    <i class="bi bi-pencil"></i> Xem chi tiết giỏ
+                </a>
+                @if (dsHocPhan.Any())
+                {
+                    <form asp-action="LuuDangKy" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-save"></i> Lưu đăng ký
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

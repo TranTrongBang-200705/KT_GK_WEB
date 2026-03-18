@@ -1,0 +1,386 @@
+﻿@model KT_GK_WEB.Models.SinhVien
+
+@{
+    ViewData["Title"] = "Chi tiết sinh viên";
+}
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 bg-gradient-primary text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-white bg-opacity-25 p-3 me-3">
+                            <i class="bi bi-person-badge fs-3"></i>
+                        </div>
+                        <div>
+                            <h1 class="display-6 fw-bold mb-0">Chi tiết sinh viên</h1>
+                            <p class="lead mb-0 mt-2 opacity-75">Thông tin chi tiết về sinh viên: <strong>@Model.HoTen</strong></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Thông tin sinh viên -->
+            <div class="card border-0 shadow-lg mb-4">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-info-circle me-2"></i>Thông tin sinh viên
+                    </h5>
+                </div>
+                <div class="card-body p-4">
+                    <div class="row">
+                        <div class="col-md-4 text-center mb-4 mb-md-0">
+                            <div class="avatar-container">
+                                <img src="@(Model.Hinh ?? "/images/no-image.jpg")"
+                                     alt="@Model.HoTen"
+                                     class="rounded-circle border border-4 border-primary shadow"
+                                     style="width: 220px; height: 220px; object-fit: cover;" />
+                            </div>
+
+                            <div class="mt-3">
+                                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2">
+                                    <i class="bi bi-qr-code me-1"></i>@Model.MaSV
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="col-md-8">
+                            <div class="info-card p-3 bg-light rounded-3">
+                                <h6 class="text-primary mb-3">
+                                    <i class="bi bi-person-vcard me-2"></i>Thông tin cá nhân
+                                </h6>
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <th style="width: 120px;" class="text-muted">Họ tên:</th>
+                                        <td class="fw-bold fs-5">@Model.HoTen</td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Giới tính:</th>
+                                        <td>
+                                            @if (Model.GioiTinh == "Nam")
+                                            {
+                                                <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 rounded-pill">
+                                                    <i class="bi bi-gender-male me-1"></i>Nam
+                                                </span>
+                                            }
+                                            else if (Model.GioiTinh == "Nữ")
+                                            {
+                                                <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill">
+                                                    <i class="bi bi-gender-female me-1"></i>Nữ
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2 rounded-pill">
+                                                    @Model.GioiTinh
+                                                </span>
+                                            }
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Ngày sinh:</th>
+                                        <td>
+                                            <i class="bi bi-calendar3 me-2 text-primary"></i>
+                                            @(Model.NgaySinh?.ToString("dd/MM/yyyy") ?? "Chưa cập nhật")
+                                        </td>
+                                    </tr>
+                                </table>
+
+                                <h6 class="text-primary mb-3 mt-4">
+                                    <i class="bi bi-book me-2"></i>Thông tin học tập
+                                </h6>
+                                <table class="table table-borderless">
+                                    <tr>
+                                        <th style="width: 120px;" class="text-muted">Ngành học:</th>
+                                        <td>
+                                            <span class="badge bg-success bg-opacity-10 text-success px-3 py-2">
+                                                <i class="bi bi-mortarboard me-1"></i>@Model.NganhHoc?.TenNganh
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <th class="text-muted">Mã ngành:</th>
+                                        <td><code>@Model.MaNganh</code></td>
+                                    </tr>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-footer bg-white py-3">
+                    <div class="d-flex gap-2 justify-content-end">
+                        <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                            <i class="bi bi-arrow-left me-2"></i>Quay lại
+                        </a>
+                        <a asp-action="Edit" asp-route-id="@Model.MaSV" class="btn btn-warning px-4">
+                            <i class="bi bi-pencil me-2"></i>Sửa thông tin
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lịch sử đăng ký học phần -->
+            @if (Model.DangKys != null && Model.DangKys.Any())
+            {
+                <div class="card border-0 shadow-lg">
+                    <div class="card-header bg-info text-white py-3">
+                        <h5 class="mb-0">
+                            <i class="bi bi-clock-history me-2"></i>Lịch sử đăng ký học phần
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="accordion" id="dangKyAccordion">
+                            @foreach (var dangKy in Model.DangKys.Select((value, index) => new { value, index }))
+                            {
+                                <div class="accordion-item border-0">
+                                    <h2 class="accordion-header" id="heading@(dangKy.index)">
+                                        <button class="accordion-button @(dangKy.index > 0 ? "collapsed" : "")"
+                                                type="button"
+                                                data-bs-toggle="collapse"
+                                                data-bs-target="#collapse@(dangKy.index)"
+                                                aria-expanded="@(dangKy.index == 0 ? "true" : "false")"
+                                                aria-controls="collapse@(dangKy.index)">
+                                            <div class="d-flex align-items-center">
+                                                <span class="badge bg-primary me-3">Đợt @(dangKy.index + 1)</span>
+                                                <i class="bi bi-calendar-check me-2"></i>
+                                                <span class="fw-bold">@dangKy.value.NgayDK?.ToString("dd/MM/yyyy HH:mm")</span>
+                                                <span class="badge bg-info ms-3">
+                                                    @dangKy.value.ChiTietDangKys?.Count() học phần
+                                                </span>
+                                            </div>
+                                        </button>
+                                    </h2>
+                                    <div id="collapse@(dangKy.index)"
+                                         class="accordion-collapse collapse @(dangKy.index == 0 ? "show" : "")"
+                                         aria-labelledby="heading@(dangKy.index)"
+                                         data-bs-parent="#dangKyAccordion">
+                                        <div class="accordion-body p-0">
+                                            <div class="table-responsive">
+                                                <table class="table table-hover mb-0">
+                                                    <thead class="bg-light">
+                                                        <tr>
+                                                            <th class="ps-4">Mã HP</th>
+                                                            <th>Tên học phần</th>
+                                                            <th class="text-center">Số tín chỉ</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        @foreach (var ct in dangKy.value.ChiTietDangKys)
+                                                        {
+                                                            <tr>
+                                                                <td class="ps-4"><code>@ct.MaHP</code></td>
+                                                                <td>@ct.HocPhan?.TenHP</td>
+                                                                <td class="text-center">
+                                                                    <span class="badge bg-info">@ct.HocPhan?.SoTinChi</span>
+                                                                </td>
+                                                            </tr>
+                                                        }
+                                                        <tr class="table-secondary">
+                                                            <td colspan="2" class="text-end fw-bold ps-4">Tổng số tín chỉ:</td>
+                                                            <td class="text-center fw-bold">
+                                                                @dangKy.value.ChiTietDangKys.Sum(ct => ct.HocPhan?.SoTinChi ?? 0)
+                                                            </td>
+                                                        </tr>
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Sidebar thống kê -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-lg mb-4 sticky-top" style="top: 20px;">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-pie-chart me-2"></i>Thống kê
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <div class="display-1 text-primary opacity-25">
+                            <i class="bi bi-person-circle"></i>
+                        </div>
+                        <h4>@Model.HoTen</h4>
+                        <p class="text-muted">@Model.MaSV</p>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-6">
+                            <div class="stat-card bg-info bg-opacity-10 p-3 rounded-3 text-center">
+                                <i class="bi bi-calendar-check fs-3 text-info"></i>
+                                <h5 class="mt-2 mb-0">@(Model.DangKys?.Count() ?? 0)</h5>
+                                <small class="text-muted">Đợt đăng ký</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-card bg-success bg-opacity-10 p-3 rounded-3 text-center">
+                                <i class="bi bi-book fs-3 text-success"></i>
+                                <h5 class="mt-2 mb-0">
+                                    @(Model.DangKys?.Sum(d => d.ChiTietDangKys?.Count() ?? 0) ?? 0)
+                                </h5>
+                                <small class="text-muted">Học phần</small>
+                            </div>
+                        </div>
+                        <div class="col-12">
+                            <div class="stat-card bg-warning bg-opacity-10 p-3 rounded-3 text-center">
+                                <i class="bi bi-credit-card fs-3 text-warning"></i>
+                                <h5 class="mt-2 mb-0">
+                                    @(Model.DangKys?.Sum(d => d.ChiTietDangKys?.Sum(ct => ct.HocPhan?.SoTinChi ?? 0) ?? 0) ?? 0)
+                                </h5>
+                                <small class="text-muted">Tổng tín chỉ</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Animation cho avatar
+        const avatar = document.querySelector('.avatar-container img');
+        if (avatar) {
+            avatar.style.opacity = '0';
+            avatar.style.transform = 'scale(0.8)';
+            setTimeout(() => {
+                avatar.style.transition = 'all 0.5s ease';
+                avatar.style.opacity = '1';
+                avatar.style.transform = 'scale(1)';
+            }, 100);
+        }
+
+        // Animation cho các stat card
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            setTimeout(() => {
+                card.style.transition = 'all 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 200 + index * 100);
+        });
+
+        // Tooltip initialization
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[title]'))
+        tooltipTriggerList.map(function(tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl);
+        });
+    </script>
+}
+
+<style>
+    /* Gradient header */
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    /* Avatar container */
+    .avatar-container {
+        position: relative;
+        display: inline-block;
+    }
+
+        .avatar-container::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            opacity: 0;
+            z-index: -1;
+            transition: opacity 0.3s ease;
+        }
+
+        .avatar-container:hover::after {
+            opacity: 0.3;
+        }
+
+    /* Info card */
+    .info-card {
+        transition: all 0.3s ease;
+    }
+
+        .info-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+    /* Stat cards */
+    .stat-card {
+        transition: all 0.3s ease;
+    }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+    /* Accordion styling */
+    .accordion-button:not(.collapsed) {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+    }
+
+    .accordion-button:focus {
+        box-shadow: none;
+        border-color: rgba(0,0,0,0.125);
+    }
+
+    /* Table styling */
+    .table th {
+        color: #6c757d;
+        font-weight: 500;
+    }
+
+    .table td {
+        vertical-align: middle;
+    }
+
+    /* Badge styling */
+    .badge {
+        font-weight: 500;
+        letter-spacing: 0.3px;
+        padding: 0.5em 1em;
+    }
+
+    /* Card hover effect */
+    .card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 1.5rem 3rem rgba(0,0,0,0.15) !important;
+        }
+
+    /* Sidebar sticky */
+    .sticky-top {
+        z-index: 100;
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 768px) {
+        .avatar-container img {
+            width: 150px;
+            height: 150px;
+        }
+    }
+</style>

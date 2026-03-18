@@ -1,0 +1,317 @@
+﻿@model KT_GK_WEB.Models.SinhVien
+
+@{
+    ViewData["Title"] = "Thêm sinh viên mới";
+}
+
+<div class="container-fluid py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 bg-gradient-primary text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <div class="rounded-circle bg-white bg-opacity-25 p-3 me-3">
+                            <i class="bi bi-person-plus-fill fs-3"></i>
+                        </div>
+                        <div>
+                            <h1 class="display-6 fw-bold mb-0">Thêm sinh viên mới</h1>
+                            <p class="lead mb-0 mt-2 opacity-75">Nhập thông tin sinh viên vào form bên dưới</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form thêm sinh viên -->
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-lg">
+                <div class="card-header bg-white py-3">
+                    <ul class="nav nav-tabs card-header-tabs">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-bs-toggle="tab" href="#thongtin">
+                                <i class="bi bi-info-circle me-2"></i>Thông tin cơ bản
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-bs-toggle="tab" href="#hocphan">
+                                <i class="bi bi-book me-2"></i>Học phần (tùy chọn)
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="card-body p-4">
+                    <form asp-action="Create" enctype="multipart/form-data" method="post" id="createForm">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+
+                        <div class="tab-content">
+                            <!-- Tab thông tin cơ bản -->
+                            <div class="tab-pane fade show active" id="thongtin">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <!-- Mã sinh viên -->
+                                        <div class="form-group mb-4">
+                                            <label asp-for="MaSV" class="form-label fw-bold"></label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light border-0">
+                                                    <i class="bi bi-qr-code-scan text-primary"></i>
+                                                </span>
+                                                <input asp-for="MaSV" class="form-control border-0 border-bottom" placeholder="VD: 0123456789" />
+                                            </div>
+                                            <span asp-validation-for="MaSV" class="text-danger small"></span>
+                                            <small class="text-muted">Mã sinh viên gồm 10 ký tự</small>
+                                        </div>
+
+                                        <!-- Họ tên -->
+                                        <div class="form-group mb-4">
+                                            <label asp-for="HoTen" class="form-label fw-bold"></label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light border-0">
+                                                    <i class="bi bi-person text-primary"></i>
+                                                </span>
+                                                <input asp-for="HoTen" class="form-control border-0 border-bottom" placeholder="Nhập họ tên đầy đủ" />
+                                            </div>
+                                            <span asp-validation-for="HoTen" class="text-danger small"></span>
+                                        </div>
+
+                                        <!-- Giới tính -->
+                                        <div class="form-group mb-4">
+                                            <label asp-for="GioiTinh" class="form-label fw-bold"></label>
+                                            <div class="d-flex gap-4">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" asp-for="GioiTinh" value="Nam" id="genderMale">
+                                                    <label class="form-check-label" for="genderMale">
+                                                        <i class="bi bi-gender-male text-info me-1"></i>Nam
+                                                    </label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" asp-for="GioiTinh" value="Nữ" id="genderFemale">
+                                                    <label class="form-check-label" for="genderFemale">
+                                                        <i class="bi bi-gender-female text-danger me-1"></i>Nữ
+                                                    </label>
+                                                </div>
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="radio" asp-for="GioiTinh" value="Khác" id="genderOther">
+                                                    <label class="form-check-label" for="genderOther">
+                                                        <i class="bi bi-gender-ambiguous text-secondary me-1"></i>Khác
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <span asp-validation-for="GioiTinh" class="text-danger small"></span>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-md-6">
+                                        <!-- Ngày sinh -->
+                                        <div class="form-group mb-4">
+                                            <label asp-for="NgaySinh" class="form-label fw-bold"></label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light border-0">
+                                                    <i class="bi bi-calendar3 text-primary"></i>
+                                                </span>
+                                                <input asp-for="NgaySinh" class="form-control border-0 border-bottom" type="date" />
+                                            </div>
+                                            <span asp-validation-for="NgaySinh" class="text-danger small"></span>
+                                        </div>
+
+                                        <!-- Ngành học -->
+                                        <div class="form-group mb-4">
+                                            <label asp-for="MaNganh" class="form-label fw-bold"></label>
+                                            <div class="input-group">
+                                                <span class="input-group-text bg-light border-0">
+                                                    <i class="bi bi-book text-primary"></i>
+                                                </span>
+                                                <select asp-for="MaNganh" class="form-select border-0 border-bottom" asp-items="ViewBag.MaNganh">
+                                                    <option value="">-- Chọn ngành học --</option>
+                                                </select>
+                                            </div>
+                                            <span asp-validation-for="MaNganh" class="text-danger small"></span>
+                                        </div>
+
+                                        <!-- Hình ảnh -->
+                                        <div class="form-group mb-4">
+                                            <label class="form-label fw-bold">Hình ảnh</label>
+                                            <div class="border rounded-3 p-3 bg-light">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar-preview me-3" id="avatarPreview">
+                                                        <img src="/images/no-image.jpg" alt="Preview"
+                                                             style="width: 80px; height: 80px; object-fit: cover; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+                                                    </div>
+                                                    <div class="flex-grow-1">
+                                                        <input type="file" name="HinhFile" class="form-control" accept="image/*" id="imageFile" />
+                                                        <small class="text-muted">Chọn ảnh đại diện (jpg, png, gif)</small>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Tab học phần (tùy chọn) -->
+                            <div class="tab-pane fade" id="hocphan">
+                                <div class="text-center py-5">
+                                    <i class="bi bi-book display-1 text-muted mb-3"></i>
+                                    <h4>Đăng ký học phần cho sinh viên</h4>
+                                    <p class="text-muted">Bạn có thể đăng ký học phần sau khi thêm sinh viên thành công</p>
+                                    <a href="#" class="btn btn-outline-primary" onclick="alert('Vui lòng lưu sinh viên trước khi đăng ký học phần')">
+                                        <i class="bi bi-arrow-right"></i> Đến trang đăng ký
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nút hành động -->
+                        <div class="d-flex gap-2 justify-content-end mt-4 pt-3 border-top">
+                            <a asp-action="Index" class="btn btn-outline-secondary px-4">
+                                <i class="bi bi-arrow-left me-2"></i>Quay lại
+                            </a>
+                            <button type="submit" class="btn btn-primary px-5" id="submitBtn">
+                                <i class="bi bi-save me-2"></i>Lưu sinh viên
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Preview ảnh trước khi upload
+        document.getElementById('imageFile').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.querySelector('#avatarPreview img').src = e.target.result;
+                }
+                reader.readAsDataURL(file);
+            }
+        });
+
+        // Animation cho nút submit
+        document.getElementById('createForm').addEventListener('submit', function(e) {
+            const btn = document.getElementById('submitBtn');
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Đang lưu...';
+            btn.disabled = true;
+        });
+
+        // Tooltip initialization
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[title]'))
+        tooltipTriggerList.map(function(tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        });
+    </script>
+
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}
+
+<style>
+    /* Gradient header */
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    /* Form input effects */
+    .form-control, .form-select {
+        border: none;
+        border-bottom: 2px solid #e0e0e0;
+        border-radius: 0;
+        padding-left: 0;
+        transition: all 0.3s ease;
+        background-color: transparent;
+    }
+
+        .form-control:focus, .form-select:focus {
+            box-shadow: none;
+            border-bottom-color: #667eea;
+            background-color: transparent;
+        }
+
+    .input-group-text {
+        border: none;
+        background-color: transparent;
+    }
+
+    /* Card tabs */
+    .nav-tabs .nav-link {
+        border: none;
+        color: #6c757d;
+        font-weight: 500;
+        padding: 0.75rem 1.5rem;
+    }
+
+        .nav-tabs .nav-link:hover {
+            border: none;
+            color: #667eea;
+            background-color: transparent;
+        }
+
+        .nav-tabs .nav-link.active {
+            border: none;
+            color: #667eea;
+            background-color: transparent;
+            border-bottom: 3px solid #667eea;
+        }
+
+    /* Avatar preview animation */
+    .avatar-preview {
+        transition: transform 0.3s ease;
+    }
+
+        .avatar-preview:hover {
+            transform: scale(1.05);
+        }
+
+    /* Radio button styling */
+    .form-check-input:checked {
+        background-color: #667eea;
+        border-color: #667eea;
+    }
+
+    /* Button hover effects */
+    .btn {
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+
+        .btn:hover::after {
+            animation: ripple 1s ease-out;
+        }
+
+    @@keyframes ripple {
+        0%
+
+    {
+        transform: scale(0, 0);
+        opacity: 0.5;
+    }
+
+    100% {
+        transform: scale(20, 20);
+        opacity: 0;
+    }
+
+    }
+</style>

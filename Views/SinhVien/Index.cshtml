@@ -1,0 +1,305 @@
+﻿@model IEnumerable<KT_GK_WEB.Models.SinhVien>
+
+@{
+    ViewData["Title"] = "Quản lý sinh viên";
+}
+
+<div class="container-fluid py-4">
+    <!-- Header với gradient -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-0 bg-gradient-primary text-white" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h1 class="display-5 fw-bold mb-0">
+                                <i class="bi bi-people-fill me-2"></i>Quản lý sinh viên
+                            </h1>
+                            <p class="lead mb-0 mt-2 opacity-75">Danh sách sinh viên trong hệ thống</p>
+                        </div>
+                        <div>
+                            <a asp-action="Create" class="btn btn-light btn-lg">
+                                <i class="bi bi-plus-circle me-2"></i>Thêm mới
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thông báo -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-check-circle-fill fs-4 me-2"></i>
+                <div>@TempData["SuccessMessage"]</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+            <div class="d-flex align-items-center">
+                <i class="bi bi-exclamation-triangle-fill fs-4 me-2"></i>
+                <div>@TempData["ErrorMessage"]</div>
+            </div>
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- Thống kê nhanh -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-info text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-2 opacity-75">Tổng sinh viên</h6>
+                            <h2 class="mb-0 fw-bold">@Model.Count()</h2>
+                        </div>
+                        <i class="bi bi-people fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-success text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-2 opacity-75">Nam</h6>
+                            <h2 class="mb-0 fw-bold">@Model.Count(s => s.GioiTinh == "Nam")</h2>
+                        </div>
+                        <i class="bi bi-gender-male fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-danger text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-2 opacity-75">Nữ</h6>
+                            <h2 class="mb-0 fw-bold">@Model.Count(s => s.GioiTinh == "Nữ")</h2>
+                        </div>
+                        <i class="bi bi-gender-female fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-0 shadow-sm bg-warning text-white">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-2 opacity-75">Ngành học</h6>
+                            <h2 class="mb-0 fw-bold">@Model.Select(s => s.MaNganh).Distinct().Count()</h2>
+                        </div>
+                        <i class="bi bi-book fs-1 opacity-50"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng dữ liệu -->
+    <div class="card border-0 shadow-lg">
+        <div class="card-header bg-white py-3">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h5 class="mb-0 text-muted">
+                        <i class="bi bi-table me-2"></i>Danh sách sinh viên chi tiết
+                    </h5>
+                </div>
+                <div class="col-auto">
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-0">
+                            <i class="bi bi-search"></i>
+                        </span>
+                        <input type="text" id="searchInput" class="form-control border-0 bg-light" placeholder="Tìm kiếm sinh viên...">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0" id="studentTable">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="px-4 py-3">Mã SV</th>
+                            <th class="py-3">Họ tên</th>
+                            <th class="py-3">Giới tính</th>
+                            <th class="py-3">Ngày sinh</th>
+                            <th class="py-3">Hình</th>
+                            <th class="py-3">Ngành học</th>
+                            <th class="py-3 text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="px-4 fw-bold">@item.MaSV</td>
+                                <td>@item.HoTen</td>
+                                <td>
+                                    @if (item.GioiTinh == "Nam")
+                                    {
+                                        <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 rounded-pill">
+                                            <i class="bi bi-gender-male me-1"></i>Nam
+                                        </span>
+                                    }
+                                    else if (item.GioiTinh == "Nữ")
+                                    {
+                                        <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 rounded-pill">
+                                            <i class="bi bi-gender-female me-1"></i>Nữ
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary bg-opacity-10 text-secondary px-3 py-2 rounded-pill">
+                                            @item.GioiTinh
+                                        </span>
+                                    }
+                                </td>
+                                <td>@(item.NgaySinh?.ToString("dd/MM/yyyy") ?? "Chưa cập nhật")</td>
+                                <td>
+                                    <div class="avatar-container" style="width: 45px; height: 45px;">
+                                        <img src="@(item.Hinh ?? "/images/no-image.jpg")"
+                                             alt="@item.HoTen"
+                                             class="rounded-circle border border-2 border-primary"
+                                             style="width: 45px; height: 45px; object-fit: cover;" />
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 rounded-pill">
+                                        @item.NganhHoc?.TenNganh
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <a asp-action="Details" asp-route-id="@item.MaSV"
+                                           class="btn btn-sm btn-outline-info rounded-circle"
+                                           title="Chi tiết"
+                                           style="width: 35px; height: 35px; padding: 0; line-height: 35px;">
+                                            <i class="bi bi-eye"></i>
+                                        </a>
+                                        <a asp-action="Edit" asp-route-id="@item.MaSV"
+                                           class="btn btn-sm btn-outline-warning rounded-circle"
+                                           title="Sửa"
+                                           style="width: 35px; height: 35px; padding: 0; line-height: 35px;">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.MaSV"
+                                           class="btn btn-sm btn-outline-danger rounded-circle"
+                                           title="Xóa"
+                                           style="width: 35px; height: 35px; padding: 0; line-height: 35px;">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="card-footer bg-white py-3">
+            <div class="row align-items-center">
+                <div class="col">
+                    <small class="text-muted">Hiển thị @Model.Count() sinh viên</small>
+                </div>
+                <div class="col-auto">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination pagination-sm mb-0" id="pagination">
+                            <li class="page-item disabled"><a class="page-link" href="#">«</a></li>
+                            <li class="page-item active"><a class="page-link" href="#">1</a></li>
+                            <li class="page-item"><a class="page-link" href="#">2</a></li>
+                            <li class="page-item"><a class="page-link" href="#">3</a></li>
+                            <li class="page-item"><a class="page-link" href="#">»</a></li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Tìm kiếm đơn giản
+        document.getElementById('searchInput').addEventListener('keyup', function() {
+            var input = this.value.toLowerCase();
+            var rows = document.querySelectorAll('#studentTable tbody tr');
+
+            rows.forEach(function(row) {
+                var text = row.textContent.toLowerCase();
+                row.style.display = text.includes(input) ? '' : 'none';
+            });
+        });
+
+        // Tooltip initialization (nếu có)
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[title]'))
+        tooltipTriggerList.map(function(tooltipTriggerEl) {
+            return new bootstrap.Tooltip(tooltipTriggerEl)
+        });
+    </script>
+}
+
+<style>
+    /* Hover effect cho avatar */
+    .avatar-container {
+        transition: transform 0.3s ease;
+    }
+
+        .avatar-container:hover {
+            transform: scale(1.1);
+        }
+
+    /* Hover effect cho hàng trong bảng */
+    tbody tr {
+        transition: all 0.2s ease;
+    }
+
+        tbody tr:hover {
+            background-color: rgba(102, 126, 234, 0.05) !important;
+        }
+
+    /* Custom scrollbar */
+    .table-responsive::-webkit-scrollbar {
+        height: 8px;
+    }
+
+    .table-responsive::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+
+    .table-responsive::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 10px;
+    }
+
+        .table-responsive::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+
+    /* Gradient text */
+    .bg-gradient-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    /* Card hover effect */
+    .card.shadow-sm {
+        transition: all 0.3s ease;
+    }
+
+        .card.shadow-sm:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 1rem 3rem rgba(0,0,0,.175) !important;
+        }
+</style>

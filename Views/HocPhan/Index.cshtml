@@ -1,0 +1,140 @@
+﻿@model IEnumerable<KT_GK_WEB.Models.DangKy>
+
+@{
+    ViewData["Title"] = "Danh sách đăng ký học phần";
+    var role = Context.Session.GetString("Role");
+    var username = Context.Session.GetString("Username");
+}
+
+<h1 class="mb-4">DANH SÁCH ĐĂNG KÝ HỌC PHẦN</h1>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["SuccessMessage"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+}
+
+<div class="row mb-3">
+    <div class="col-md-12">
+        <a asp-action="DangKy" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Đăng ký học phần mới
+        </a>
+    </div>
+</div>
+
+<div class="card shadow">
+    <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="bi bi-list"></i> CÁC ĐỢT ĐĂNG KÝ</h5>
+        <span class="badge bg-light text-dark">Tổng: @Model.Count()</span>
+    </div>
+    <div class="card-body">
+        @if (!Model.Any())
+        {
+            <div class="alert alert-info text-center py-4">
+                <i class="bi bi-info-circle fs-1 d-block mb-3"></i>
+                <h5>Chưa có đợt đăng ký nào</h5>
+                <p class="mb-3">Hãy đăng ký học phần ngay!</p>
+                <a asp-action="DangKy" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> Đăng ký ngay
+                </a>
+            </div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-hover table-bordered">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Mã ĐK</th>
+                            <th>Ngày đăng ký</th>
+                            @if (role == "Admin")
+                            {
+                                <th>Mã SV</th>
+                                <th>Họ tên sinh viên</th>
+                            }
+                            <th class="text-center">Số học phần</th>
+                            <th class="text-center">Tổng tín chỉ</th>
+                            <th class="text-center">Chi tiết</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold">@item.MaDK</td>
+                                <td>@(item.NgayDK?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")</td>
+
+                                @if (role == "Admin")
+                                {
+                                    <td>@item.MaSV</td>
+                                    <td>@item.SinhVien?.HoTen</td>
+                                }
+
+                                <td class="text-center">
+                                    <span class="badge bg-info">@(item.ChiTietDangKys?.Count ?? 0)</span>
+                                </td>
+                                <td class="text-center fw-bold">
+                                    @(item.ChiTietDangKys?.Sum(ct => ct.HocPhan?.SoTinChi ?? 0) ?? 0)
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="DangKyThanhCong" asp-route-id="@item.MaDK"
+                                       class="btn btn-sm btn-info">
+                                        <i class="bi bi-eye"></i> Xem
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</div>
+
+@if (Model.Any())
+{
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="bi bi-pie-chart"></i> THỐNG KÊ</h6>
+                </div>
+                <div class="card-body">
+                    <p><strong>Tổng số đợt đăng ký:</strong> @Model.Count()</p>
+                    <p><strong>Tổng số học phần đã đăng ký:</strong> @Model.Sum(d => d.ChiTietDangKys?.Count ?? 0)</p>
+                    <p><strong>Tổng số tín chỉ:</strong> @Model.Sum(d => d.ChiTietDangKys?.Sum(ct => ct.HocPhan?.SoTinChi ?? 0) ?? 0)</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="bi bi-calendar"></i> ĐỢT ĐĂNG KÝ MỚI NHẤT</h6>
+                </div>
+                <div class="card-body">
+                    @{
+                        var lastest = Model.OrderByDescending(d => d.NgayDK).FirstOrDefault();
+                    }
+                    @if (lastest != null)
+                    {
+                        <p><strong>Mã đăng ký:</strong> @lastest.MaDK</p>
+                        <p><strong>Ngày đăng ký:</strong> @(lastest.NgayDK?.ToString("dd/MM/yyyy HH:mm"))</p>
+                        <p><strong>Số học phần:</strong> @(lastest.ChiTietDangKys?.Count ?? 0)</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .table td {
+        vertical-align: middle;
+    }
+
+    .badge {
+        font-size: 0.9rem;
+    }
+</style>

@@ -1,0 +1,194 @@
+﻿@{
+    ViewData["Title"] = "Giỏ đăng ký học phần";
+    var dsHocPhan = ViewBag.DanhSachHocPhan as List<dynamic> ?? new List<dynamic>();
+    var maSV = ViewBag.MaSV as string;
+    var hoTen = ViewBag.HoTen as string;
+    var ngayDK = ViewBag.NgayDK as string;
+    var tongTinChi = ViewBag.TongSoTinChi as int? ?? 0;
+}
+
+<div id="gioHocPhanContent">
+    <h1 class="mb-4">GIỎ ĐĂNG KÝ HỌC PHẦN</h1>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Thông tin sinh viên -->
+            <div class="card shadow mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="bi bi-person"></i> THÔNG TIN SINH VIÊN</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <p><strong>Mã sinh viên:</strong> <span class="text-primary">@maSV</span></p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>Họ tên:</strong> <span class="text-primary">@hoTen</span></p>
+                        </div>
+                        <div class="col-md-4">
+                            <p><strong>Ngày đăng ký:</strong> <span class="text-primary">@ngayDK</span></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Danh sách học phần đã chọn -->
+            <div class="card shadow">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0"><i class="bi bi-cart"></i> DANH SÁCH HỌC PHẦN ĐÃ CHỌN</h5>
+                </div>
+                <div class="card-body">
+                    @if (!dsHocPhan.Any())
+                    {
+                        <div class="alert alert-info text-center py-4">
+                            <i class="bi bi-cart-x fs-1 d-block mb-3"></i>
+                            <h5>Giỏ đăng ký trống</h5>
+                            <p class="mb-3">Chưa có học phần nào được chọn.</p>
+                            <a asp-action="DangKy" class="btn btn-primary">
+                                <i class="bi bi-plus-circle"></i> Chọn học phần
+                            </a>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-hover table-bordered">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th width="10%">Mã HP</th>
+                                        <th width="50%">Tên học phần</th>
+                                        <th width="15%" class="text-center">Số tín chỉ</th>
+                                        <th width="25%" class="text-center">Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in dsHocPhan)
+                                    {
+                                        <tr>
+                                            <td class="fw-bold">@item.MaHP</td>
+                                            <td>@item.TenHP</td>
+                                            <td class="text-center">
+                                                <span class="badge bg-info">@item.SoTinChi</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <form asp-action="XoaKhoiGio" method="post" style="display:inline;">
+                                                    @Html.AntiForgeryToken()
+                                                    <input type="hidden" name="maHP" value="@item.MaHP" />
+                                                    <button type="submit" class="btn btn-sm btn-danger"
+                                                            onclick="return confirm('Xóa học phần @item.TenHP khỏi giỏ?')">
+                                                        <i class="bi bi-trash"></i> Xóa
+                                                    </button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot class="table-secondary">
+                                    <tr>
+                                        <td colspan="2" class="text-end fw-bold">Tổng số tín chỉ:</td>
+                                        <td class="text-center fw-bold text-danger">@tongTinChi</td>
+                                        <td></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+
+                        <!-- Nút chức năng -->
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <a asp-action="DangKy" class="btn btn-primary w-100">
+                                    <i class="bi bi-plus-circle"></i> Chọn thêm học phần
+                                </a>
+                            </div>
+                            <div class="col-md-6">
+                                <button class="btn btn-success w-100" id="btnLuuDangKy">
+                                    <i class="bi bi-save"></i> Lưu đăng ký
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar thông tin -->
+        <div class="col-md-4">
+            <div class="card shadow sticky-top" style="top: 20px;">
+                <div class="card-header bg-warning">
+                    <h5 class="mb-0"><i class="bi bi-info-circle"></i> TỔNG KẾT</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-sm">
+                        <tr>
+                            <td>Số học phần:</td>
+                            <td class="text-end fw-bold">@dsHocPhan.Count</td>
+                        </tr>
+                        <tr>
+                            <td>Tổng số tín chỉ:</td>
+                            <td class="text-end fw-bold text-danger">@tongTinChi</td>
+                        </tr>
+                    </table>
+
+                    <hr />
+
+                    <h6>Lưu ý:</h6>
+                    <ul class="small text-muted">
+                        <li>Sau khi lưu đăng ký, bạn không thể thay đổi</li>
+                        <li>Vui lòng kiểm tra kỹ thông tin trước khi lưu</li>
+                        <li>Có thể xóa học phần không mong muốn</li>
+                    </ul>
+                </div>
+                @if (dsHocPhan.Any())
+                {
+                    <div class="card-footer">
+                        <button class="btn btn-success w-100" id="btnLuuDangKyFooter">
+                            <i class="bi bi-save"></i> Xác nhận đăng ký
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            function luuDangKy() {
+                var btn = $('#btnLuuDangKy, #btnLuuDangKyFooter');
+                btn.prop('disabled', true).html('<i class="bi bi-hourglass"></i> Đang xử lý...');
+
+                $.ajax({
+                    url: '@Url.Action("LuuDangKy", "HocPhan")',
+                    type: 'POST',
+                    headers: {
+                        'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            alert(response.message);
+                            window.location.href = '@Url.Action("DangKyThanhCong", "HocPhan")/' + response.maDK;
+                        } else {
+                            alert(response.message);
+                            btn.prop('disabled', false).html('<i class="bi bi-save"></i> Lưu đăng ký');
+                        }
+                    },
+                    error: function(xhr, status, error) {
+                        alert('Có lỗi xảy ra: ' + error);
+                        btn.prop('disabled', false).html('<i class="bi bi-save"></i> Lưu đăng ký');
+                    }
+                });
+            }
+
+            $('#btnLuuDangKy, #btnLuuDangKyFooter').click(luuDangKy);
+        });
+    </script>
+}

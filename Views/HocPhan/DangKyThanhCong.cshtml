@@ -1,0 +1,92 @@
+﻿@model KT_GK_WEB.Models.DangKy
+
+@{
+    ViewData["Title"] = "Đăng ký thành công";
+}
+
+<div class="text-center mb-4">
+    <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+    <h1 class="display-4 text-success">ĐĂNG KÝ THÀNH CÔNG!</h1>
+    <p class="lead">Bạn đã đăng ký học phần thành công.</p>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <div class="card shadow">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="bi bi-info-circle"></i> THÔNG TIN ĐĂNG KÝ</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-bordered">
+                    <tr>
+                        <th style="width: 30%">Mã đăng ký</th>
+                        <td class="fw-bold">@Model.MaDK</td>
+                    </tr>
+                    <tr>
+                        <th>Ngày đăng ký</th>
+                        <td>@(Model.NgayDK?.ToString("dd/MM/yyyy HH:mm") ?? "N/A")</td>
+                    </tr>
+                    <tr>
+                        <th>Mã sinh viên</th>
+                        <td>@Model.MaSV</td>
+                    </tr>
+                    <tr>
+                        <th>Họ tên</th>
+                        <td>@Model.SinhVien?.HoTen</td>
+                    </tr>
+                </table>
+
+                <h5 class="mt-4">Danh sách học phần đã đăng ký</h5>
+                <div class="table-responsive">
+                    <table class="table table-hover table-bordered">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Mã HP</th>
+                                <th>Tên học phần</th>
+                                <th class="text-center">Số tín chỉ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.ChiTietDangKys != null && Model.ChiTietDangKys.Any())
+                            {
+                                @foreach (var ct in Model.ChiTietDangKys)
+                                {
+                                    <tr>
+                                        <td>@ct.MaHP</td>
+                                        <td>@ct.HocPhan?.TenHP</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-info">@ct.HocPhan?.SoTinChi</span>
+                                        </td>
+                                    </tr>
+                                }
+                                <tr class="table-secondary">
+                                    <td colspan="2" class="text-end fw-bold">Tổng số tín chỉ:</td>
+                                    <td class="text-center fw-bold text-danger">
+                                        @Model.ChiTietDangKys.Sum(ct => ct.HocPhan?.SoTinChi ?? 0)
+                                    </td>
+                                </tr>
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="3" class="text-center">Không có chi tiết đăng ký</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a asp-action="Index" class="btn btn-primary">
+                    <i class="bi bi-list"></i> Xem danh sách đăng ký
+                </a>
+                <a asp-action="DangKy" class="btn btn-success">
+                    <i class="bi bi-plus-circle"></i> Đăng ký thêm
+                </a>
+                <a asp-controller="Home" asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-house"></i> Về trang chủ
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
